@@ -1,0 +1,625 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+// Généré à partir de pani_tech_academy.sql
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// MODÈLES PRINCIPAUX
+// ============================================
+
+model User {
+  id                Int       @id @default(autoincrement()) @db.UnsignedInt
+  oauthProvider     String?   @map("oauth_provider") @db.VarChar(10)
+  oauthUid          String?   @map("oauth_uid") @db.VarChar(150)
+  watchHistory      String?   @map("watch_history") @db.LongText
+  paypalKeys        String?   @map("paypal_keys") @db.Text
+  stripeKeys        String?   @map("stripe_keys") @db.Text
+  zoomKeys          String?   @map("zoom_keys") @db.Text
+  firstName         String?   @map("first_name") @db.VarChar(255)
+  lastName          String?   @map("last_name") @db.VarChar(255)
+  email             String?   @unique @db.VarChar(50)
+  mobile            String?   @db.VarChar(50)
+  password          String?   @db.VarChar(255)
+  skills            String    @default("") @db.LongText
+  socialLinks       String?   @map("social_links") @db.LongText
+  biography         String?   @db.LongText
+  roleId            Int?      @map("role_id")
+  dateAdded         Int?      @map("date_added")
+  lastModified      Int?      @map("last_modified")
+  wishlist          String?   @db.LongText
+  title             String?   @db.LongText
+  paymentKeys       String    @default("") @map("payment_keys") @db.LongText
+  verificationCode  String?   @map("verification_code") @db.LongText
+  verified          String?   @db.Text
+  status            Int?
+  isInstructor      Int       @default(0) @map("is_instructor")
+  image             String?   @db.VarChar(255)
+  sessions          String    @default("") @db.LongText
+  notifierSettings  String?   @map("notifier_settings") @db.LongText
+
+  // Relations
+  role              Role?     @relation(fields: [roleId], references: [id])
+  courses           Course[]  @relation("CourseCreator")
+  enrollments       Enrol[]
+  payments          Payment[]
+  assignments       Assignment[]
+  assignmentSubmissions AssignmentSubmission[]
+  certificates      Certificate[]
+  blogPosts         Blog[]
+  notifications     Notification[]
+  watchHistories    WatchHistory[]
+  quizResults       QuizResult[]
+
+  @@map("users")
+}
+
+model Role {
+  id           Int       @id @default(autoincrement()) @db.UnsignedInt
+  name         String?   @db.VarChar(255)
+  dateAdded    Int?      @map("date_added")
+  lastModified Int?      @map("last_modified")
+
+  users        User[]
+
+  @@map("role")
+}
+
+model Category {
+  id              Int       @id @default(autoincrement()) @db.UnsignedInt
+  code            String?   @db.VarChar(255)
+  name            String?   @db.VarChar(255)
+  parent          Int       @default(0)
+  slug            String?   @db.VarChar(255)
+  dateAdded       Int?      @map("date_added")
+  lastModified    Int?      @map("last_modified")
+  fontAwesomeClass String?  @map("font_awesome_class") @db.VarChar(255)
+  thumbnail       String?   @db.VarChar(255)
+
+  courses         Course[]
+  subCategories   Category[] @relation("CategoryParent")
+  parentCategory  Category?  @relation("CategoryParent", fields: [parent], references: [id])
+
+  @@map("category")
+}
+
+model Course {
+  id                      Int       @id @default(autoincrement())
+  title                   String?   @db.VarChar(255)
+  courseBanner            String?   @map("course_banner") @db.VarChar(255)
+  courseThumbnail         String?   @map("course_thumbnail") @db.VarChar(255)
+  type                    String    @default("online") @db.VarChar(20)
+  startDate               String?   @map("start_date") @db.VarChar(16)
+  endDate                 String?   @map("end_date") @db.VarChar(16)
+  days                    String?   @db.VarChar(150)
+  time                    String?   @db.VarChar(10)
+  location                String?   @db.VarChar(255)
+  visibility              Int?
+  timeLimit               Int       @default(0) @map("time_limit")
+  frontendVisibility      String?   @map("frontend_visibility") @db.VarChar(10)
+  shortDescription        String?   @map("short_description") @db.LongText
+  description             String?   @db.LongText
+  jobDescription          String?   @map("job_description") @db.Text
+  outcomes                String?   @db.LongText
+  language                String?   @db.VarChar(255)
+  categoryId              Int?      @map("category_id")
+  subCategoryId           Int?      @map("sub_category_id")
+  section                 String?   @db.LongText
+  requirements            String?   @db.LongText
+  price                   Float?
+  discountFlag            Int?      @default(0) @map("discount_flag")
+  discountedPrice         Int?      @map("discounted_price")
+  level                   String?   @db.VarChar(50)
+  userId                  String?   @map("user_id") @db.VarChar(255)
+  thumbnail               String?   @db.VarChar(255)
+  videoUrl                String?   @map("video_url") @db.VarChar(255)
+  dateAdded               Int?      @map("date_added")
+  lastModified            Int?      @map("last_modified")
+  courseType              String?   @map("course_type") @db.VarChar(255)
+  isTopCourse             Int       @default(0) @map("is_top_course")
+  isBestSeller            String    @default("0") @map("is_best_seller") @db.VarChar(1)
+  isAdmin                 Int?      @map("is_admin")
+  status                  String?   @db.VarChar(255)
+  courseOverviewProvider  String?   @map("course_overview_provider") @db.VarChar(255)
+  metaKeywords            String?   @map("meta_keywords") @db.LongText
+  metaDescription         String?   @map("meta_description") @db.LongText
+  isFreeCourse            Int?      @map("is_free_course")
+  multiInstructor         Int       @default(0) @map("multi_instructor")
+  enableDripContent       Int       @map("enable_drip_content")
+  creator                 Int?      @map("creator")
+  meetingId               String?   @map("meeting_id") @db.VarChar(50)
+  meetingPw               String?   @map("meeting_pw") @db.VarChar(50)
+  vimeoLiveEmbedCode      String?   @map("vimeo_live_embed_code") @db.Text
+  googleClassLink         String?   @map("google_class_link") @db.Text
+  faq                     String?   @db.LongText
+  courseMapHeading        String?   @map("course_map_heading") @db.VarChar(500)
+  courseMapUrl            String?   @map("course_map_url") @db.VarChar(500)
+  homeScreenshot          String?   @map("home_screenshot") @db.VarChar(250)
+  emailSurveySubject      String?   @map("email_survey_subject") @db.VarChar(500)
+  emailSurveyBody         String?   @map("email_survey_body") @db.Text
+  emailSurveyEnable       Int?      @default(0) @map("email_survey_enable")
+  isUpcomingCourse        Int       @default(0) @map("is_upcoming_course")
+  selfPacedEnabled        Int       @default(0) @map("self_paced_enabled")
+  instructorLedEnabled    Int       @default(0) @map("instructor_led_enabled")
+  corporateEnabled        Int       @default(0) @map("corporate_enabled")
+  selfPacedPrice          Decimal   @default(0.00) @map("self_paced_price") @db.Decimal(19, 2)
+  instructorLedPrice      String?   @map("instructor_led_price") @db.VarChar(255)
+  faqs                    String?   @db.Text
+
+  // Relations
+  category                Category? @relation(fields: [categoryId], references: [id])
+  creatorUser             User?     @relation("CourseCreator", fields: [creator], references: [id])
+  sections                Section[]
+  lessons                 Lesson[]
+  enrollments             Enrol[]
+  payments                Payment[]
+  assignments             Assignment[]
+  certificates            Certificate[]
+  courseReviews           CourseReview[]
+  watchHistories          WatchHistory[]
+  liveClasses             LiveClass[]
+  courseBundles            CourseBundle[] @relation("CourseBundleCourses")
+
+  @@index([isUpcomingCourse])
+  @@index([selfPacedEnabled])
+  @@index([corporateEnabled])
+  @@index([instructorLedEnabled])
+  @@index([instructorLedPrice])
+  @@map("course")
+}
+
+model Section {
+  id          Int       @id @default(autoincrement())
+  previousId  BigInt?   @map("previous_id") @db.BigInt
+  title       String?   @db.VarChar(255)
+  courseId    Int?      @map("course_id")
+  order       Int       @default(0)
+
+  course      Course?   @relation(fields: [courseId], references: [id])
+  lessons     Lesson[]
+
+  @@map("section")
+}
+
+model Lesson {
+  id                          Int       @id @default(autoincrement()) @db.UnsignedInt
+  title                       String?   @db.VarChar(255)
+  duration                    String?   @db.VarChar(255)
+  courseId                    Int?      @map("course_id")
+  sectionId                   Int?      @map("section_id")
+  videoType                   String?   @map("video_type") @db.VarChar(255)
+  videoUrl                    String?   @map("video_url") @db.VarChar(255)
+  dateAdded                   Int?      @map("date_added")
+  lastModified                Int?      @map("last_modified")
+  lessonType                  String?   @map("lesson_type") @db.VarChar(255)
+  attachment                  String?   @db.LongText
+  attachmentType              String?   @map("attachment_type") @db.VarChar(255)
+  summary                     String?   @db.LongText
+  isFree                      Int       @default(0) @map("is_free")
+  order                       Int       @default(0)
+  quizAttempt                 Int       @default(0) @map("quiz_attempt")
+  status                      String    @default("publish") @db.VarChar(20)
+  displayAfterDays            Int       @default(0) @map("display_after_days")
+  embededCode                 String?   @map("embeded_code") @db.LongText
+  videoTypeForMobileApp       String?   @map("video_type_for_mobile_application") @db.VarChar(255)
+  videoUrlForMobileApp        String?   @map("video_url_for_mobile_application") @db.VarChar(255)
+  durationForMobileApp        String?   @map("duration_for_mobile_application") @db.VarChar(255)
+  cloudVideoId                Int?      @map("cloud_video_id")
+  caption                     String?   @db.VarChar(255)
+
+  course                      Course?   @relation(fields: [courseId], references: [id])
+  section                     Section?  @relation(fields: [sectionId], references: [id])
+  questions                   Question[]
+
+  @@map("lesson")
+}
+
+model Question {
+  id              Int       @id @default(autoincrement()) @db.UnsignedInt
+  quizId          Int?      @map("quiz_id")
+  title            String?   @db.LongText
+  type             String?   @db.VarChar(255)
+  numberOfOptions  Int?      @map("number_of_options")
+  options          String?   @db.LongText
+  correctAnswers   String?   @map("correct_answers") @db.LongText
+  explanation      String?   @db.LongText
+  order            Int       @default(0)
+
+  lesson          Lesson?   @relation(fields: [quizId], references: [id])
+  quizResults     QuizResult[]
+
+  @@map("question")
+}
+
+model QuizResult {
+  quizResultId        Int       @id @default(autoincrement()) @map("quiz_result_id")
+  quizId              Int       @map("quiz_id")
+  userId              Int       @map("user_id")
+  userAnswers         String    @map("user_answers") @db.LongText
+  correctAnswers      String    @map("correct_answers") @db.LongText
+  totalObtainedMarks   Float     @map("total_obtained_marks")
+  dateAdded           String    @map("date_added") @db.VarChar(100)
+  dateUpdated         String    @map("date_updated") @db.VarChar(100)
+  isSubmitted         Int       @map("is_submitted")
+  timeTaken           String?   @map("time_taken") @db.VarChar(10)
+
+  user                User      @relation(fields: [userId], references: [id])
+  question            Question? @relation(fields: [quizId], references: [id])
+
+  @@map("quiz_results")
+}
+
+model Enrol {
+  id            Int       @id @default(autoincrement()) @db.UnsignedInt
+  userId        Int?      @map("user_id")
+  courseId      Int?      @map("course_id")
+  giftedBy      Int       @default(0) @map("gifted_by")
+  dateAdded     Int?      @map("date_added")
+  lastModified  Int?      @map("last_modified")
+  isSelfPaced   Int       @default(0) @map("is_self_paced")
+
+  user          User?     @relation(fields: [userId], references: [id])
+  course        Course?   @relation(fields: [courseId], references: [id])
+
+  @@map("enrol")
+}
+
+model Payment {
+  id                      Int       @id @default(autoincrement()) @db.UnsignedInt
+  userId                  Int?      @map("user_id")
+  paymentType             String?   @map("payment_type") @db.VarChar(50)
+  courseId                Int?      @map("course_id")
+  amount                  Float?
+  dateAdded               Int?      @map("date_added")
+  lastModified            Int?      @map("last_modified")
+  adminRevenue            String?   @map("admin_revenue") @db.VarChar(255)
+  instructorRevenue       String?   @map("instructor_revenue") @db.VarChar(255)
+  instructorPaymentStatus Int       @default(0) @map("instructor_payment_status")
+  transactionId           String?   @map("transaction_id") @db.VarChar(255)
+  sessionId               String?   @map("session_id") @db.VarChar(255)
+  coupon                  String?   @db.VarChar(255)
+  tax                     Float?
+
+  user                    User?     @relation(fields: [userId], references: [id])
+  course                  Course?   @relation(fields: [courseId], references: [id])
+
+  @@map("payment")
+}
+
+model Assignment {
+  assignmentId    Int       @id @default(autoincrement()) @map("assignment_id") @db.UnsignedInt
+  courseId        Int?      @map("course_id")
+  userId          Int?      @map("user_id")
+  title           String?   @db.VarChar(255)
+  questions       String?   @db.LongText
+  questionFile    String?   @map("question_file") @db.VarChar(255)
+  totalMarks      Int?      @map("total_marks")
+  deadlineDate    String?   @map("deadline_date") @db.VarChar(255)
+  deadlineTime    String?   @map("deadline_time") @db.VarChar(255)
+  note            String?   @db.VarChar(255)
+  addedDate       String?   @map("added_date") @db.VarChar(255)
+  updatedDate     String?   @map("updated_date") @db.VarChar(255)
+  status          String?   @db.VarChar(255)
+  timezoneStr     String    @default("UTC") @map("timezone_str") @db.VarChar(100)
+  sentNotifyAt    Int?      @map("sent_notify_at")
+  expiredNotifyAt DateTime? @map("expired_notify_at") @db.Timestamp(0)
+
+  course          Course?   @relation(fields: [courseId], references: [id])
+  user            User?     @relation(fields: [userId], references: [id])
+  submissions     AssignmentSubmission[]
+
+  @@index([expiredNotifyAt])
+  @@map("assignment")
+}
+
+model AssignmentSubmission {
+  submissionId    Int       @id @default(autoincrement()) @map("submission_id") @db.UnsignedInt
+  userId          Int?      @map("user_id")
+  assignmentId    Int?      @map("assignment_id")
+  answer          String?   @db.LongText
+  answerFile      String?   @map("answer_file") @db.VarChar(255)
+  note            String?   @db.VarChar(255)
+  reviewStatus    String?   @map("review_status") @db.VarChar(255)
+  marks           Int?
+  remarks         String?   @db.VarChar(255)
+  addedDate       String?   @map("added_date") @db.VarChar(255)
+
+  user            User?     @relation(fields: [userId], references: [id])
+  assignment      Assignment? @relation(fields: [assignmentId], references: [assignmentId])
+
+  @@map("assignment_submission")
+}
+
+model Certificate {
+  id            Int       @id @default(autoincrement()) @db.UnsignedInt
+  studentId     Int?      @map("student_id")
+  courseId      Int?      @map("course_id")
+  shareableUrl  String?   @map("shareable_url") @db.VarChar(255)
+
+  student       User?     @relation(fields: [studentId], references: [id])
+  course        Course?   @relation(fields: [courseId], references: [id])
+
+  @@map("certificates")
+}
+
+model CourseBundle {
+  id                Int       @id @default(autoincrement()) @db.UnsignedInt
+  userId            Int?      @map("user_id")
+  title             String?   @db.VarChar(255)
+  banner            String?   @db.VarChar(255)
+  courseIds         String?   @map("course_ids") @db.LongText
+  subscriptionLimit Int?      @map("subscription_limit")
+  price             Int       @default(0)
+  bundleDetails     String?   @map("bundle_details") @db.LongText
+  status            Int       @default(0)
+  dateAdded         String?   @map("date_added") @db.VarChar(255)
+
+  courses           Course[]  @relation("CourseBundleCourses")
+
+  @@map("course_bundle")
+}
+
+model Ebook {
+  ebookId           Int       @id @default(autoincrement()) @map("ebook_id") @db.UnsignedInt
+  userId            Int?      @map("user_id")
+  categoryId        Int?      @map("category_id")
+  title             String?   @db.VarChar(255)
+  description       String?   @db.LongText
+  thumbnail         String?   @db.VarChar(255)
+  banner            String?   @db.VarChar(255)
+  file              String?   @db.VarChar(255)
+  publicationName   String?   @map("publication_name") @db.VarChar(255)
+  edition           String?   @db.VarChar(255)
+  discountFlag      Int?      @map("discount_flag")
+  discountedPrice   Float     @map("discounted_price")
+  price             Float
+  addedDate         String?   @map("added_date") @db.VarChar(255)
+  updatedDate       String?   @map("updated_date") @db.VarChar(255)
+  isActive          Int?      @map("is_active")
+  isFree            Int?      @map("is_free")
+  preview           String?   @db.VarChar(255)
+
+  @@map("ebook")
+}
+
+model Blog {
+  blogId          Int       @id @default(autoincrement()) @map("blog_id")
+  blogCategoryId  Int       @map("blog_category_id")
+  userId          Int       @map("user_id")
+  title           String    @db.VarChar(255)
+  keywords        String    @default("") @db.Text
+  description     String    @default("") @db.LongText
+  thumbnail       String    @default("") @db.VarChar(100)
+  banner          String    @default("") @db.VarChar(100)
+  isPopular       Int       @default(0) @map("is_popular")
+  likes           String    @default("") @db.LongText
+  views           Int       @default(0)
+  addedDate       String    @map("added_date") @db.VarChar(100)
+  updatedDate     String    @map("updated_date") @db.VarChar(100)
+  status          String    @db.VarChar(50)
+
+  author          User      @relation(fields: [userId], references: [id])
+
+  @@index([views])
+  @@map("blogs")
+}
+
+model BlogCategory {
+  id          Int       @id @default(autoincrement()) @db.UnsignedInt
+  title       String?   @db.VarChar(255)
+  slug        String?   @db.VarChar(255)
+  status      Int?
+  dateAdded   Int?      @map("date_added")
+
+  @@map("blog_category")
+}
+
+model BlogComment {
+  id          Int       @id @default(autoincrement()) @db.UnsignedInt
+  blogId      Int       @map("blog_id")
+  userId      Int       @map("user_id")
+  comment     String?   @db.LongText
+  dateAdded   Int       @map("date_added")
+
+  @@map("blog_comments")
+}
+
+model CourseReview {
+  id                Int       @id @default(autoincrement())
+  type              String    @default("image") @db.VarChar(255)
+  courseId          Int       @map("course_id")
+  name              String?   @db.VarChar(255)
+  image             String?   @db.VarChar(150)
+  thumbVideo        String?   @map("thumb_video") @db.VarChar(150)
+  videoUrl          String?   @map("video_url") @db.VarChar(150)
+  viewAtHomepage    Int       @default(0) @map("view_at_homepage")
+  viewAtSuccessStory Int       @default(0) @map("view_at_success_story")
+
+  course            Course    @relation(fields: [courseId], references: [id])
+
+  @@index([viewAtHomepage])
+  @@index([viewAtSuccessStory])
+  @@map("course_review")
+}
+
+model Coupon {
+  id                  BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  code                String?   @db.VarChar(255)
+  discountPercentage  String?   @map("discount_percentage") @db.VarChar(255)
+  createdAt           Int?      @map("created_at")
+  expiryDate          Int?      @map("expiry_date")
+
+  @@unique([id])
+  @@map("coupons")
+}
+
+model LiveClass {
+  id                  Int       @id @default(autoincrement()) @db.UnsignedInt
+  courseId            Int?      @map("course_id")
+  date                Int?
+  time                Int?
+  zoomMeetingId       String?   @map("zoom_meeting_id") @db.VarChar(255)
+  zoomMeetingPassword String?   @map("zoom_meeting_password") @db.VarChar(255)
+  noteToStudents      String?   @map("note_to_students") @db.LongText
+  meetingInviteLink    String?   @map("meeting_invite_link") @db.LongText
+
+  course              Course?   @relation(fields: [courseId], references: [id])
+
+  @@map("live_class")
+}
+
+model Notification {
+  id          Int       @id @default(autoincrement())
+  eventName   String    @map("event_name") @db.VarChar(255)
+  userId      Int?      @map("user_id")
+  message     String    @db.LongText
+  payload     String?   @db.LongText
+  expireOn    String?   @map("expire_on") @db.VarChar(255)
+  createdOn   DateTime  @default(now()) @map("created_on") @db.Timestamp(0)
+  isNotified  String    @default("No") @map("is_notified") @db.VarChar(10)
+  showAfter   Int?      @map("show_after")
+
+  user        User?     @relation(fields: [userId], references: [id])
+
+  @@index([eventName])
+  @@index([userId])
+  @@index([createdOn])
+  @@index([expireOn])
+  @@index([isNotified])
+  @@map("notifications")
+}
+
+model WatchHistory {
+  watchHistoryId      Int       @id @default(autoincrement()) @map("watch_history_id")
+  courseId            Int       @map("course_id")
+  studentId           Int       @map("student_id")
+  completedLesson     String    @map("completed_lesson") @db.LongText
+  courseProgress      Int       @map("course_progress")
+  watchingLessonId    Int?      @map("watching_lesson_id")
+  quizResult          String    @default("") @map("quiz_result") @db.LongText
+  dateAdded           String?   @map("date_added") @db.VarChar(100)
+  dateUpdated         String?   @map("date_updated") @db.VarChar(100)
+
+  course              Course    @relation(fields: [courseId], references: [id])
+  student             User      @relation(fields: [studentId], references: [id])
+
+  @@map("watch_histories")
+}
+
+model Setting {
+  id      Int       @id @default(autoincrement()) @db.UnsignedInt
+  key     String?   @db.VarChar(255)
+  value   String?   @db.LongText
+
+  @@map("settings")
+}
+
+model Addon {
+  id                Int       @id @default(autoincrement())
+  name              String    @db.VarChar(255)
+  uniqueIdentifier  String    @map("unique_identifier") @db.VarChar(255)
+  version           String?   @db.VarChar(255)
+  status            Int
+  createdAt         Int?      @map("created_at")
+  updatedAt         Int?      @map("updated_at")
+  about             String?   @db.LongText
+  purchaseCode      String?   @map("purchase_code") @db.VarChar(255)
+
+  @@map("addons")
+}
+
+model Note {
+  id        BigInt    @id @default(autoincrement()) @db.BigInt
+  courseId  Int?      @map("course_id")
+  lessonId  Int?      @map("lesson_id")
+  userId    Int?      @map("user_id")
+  note      String?   @db.Text
+
+  @@map("notes")
+}
+
+model SiteReview {
+  id        BigInt    @id @default(autoincrement()) @db.BigInt
+  userId    BigInt?   @map("user_id") @db.BigInt
+  comment   String?   @db.Text
+  status    Int       @default(0)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(0)
+
+  @@map("site_review")
+}
+
+model Slider {
+  id          Int       @id @default(autoincrement()) @db.UnsignedInt
+  title       String?   @db.VarChar(255)
+  description String?   @db.Text
+  url         String?   @db.Text
+  status      Int       @default(1)
+
+  @@map("sliders")
+}
+
+model Subscriber {
+  id      Int       @id @default(autoincrement()) @db.UnsignedInt
+  name    String?   @db.VarChar(255)
+  phone   String?   @db.VarChar(15)
+  email   String?   @db.VarChar(150)
+
+  @@map("subscribers")
+}
+
+model PaymentGateway {
+  id          Int       @id @default(autoincrement()) @db.UnsignedInt
+  identifier  String?   @db.VarChar(255)
+  currency    String?   @db.VarChar(100)
+  title       String?   @db.VarChar(255)
+  enabledTestMode Int?  @map("enabled_test_mode")
+  status      Int?
+  keys        String?   @db.LongText
+  createdAt   Int?      @map("created_at")
+  updatedAt   Int?      @map("updated_at")
+
+  @@map("payment_gateways")
+}
+
+model Payout {
+  id              Int       @id @default(autoincrement()) @db.UnsignedInt
+  userId          Int?      @map("user_id")
+  amount          Float?
+  paymentType     String?   @map("payment_type") @db.VarChar(255)
+  status          Int?
+  dateAdded       Int?      @map("date_added")
+  lastModified    Int?      @map("last_modified")
+
+  @@map("payout")
+}
+
+model Ticket {
+  id          Int       @id @default(autoincrement()) @db.UnsignedInt
+  title       String?   @db.VarChar(255)
+  code        String?   @db.VarChar(255)
+  categoryId  Int?      @map("category_id")
+  userId      Int?      @map("user_id")
+  status      String?   @db.VarChar(255)
+  priority    String?   @db.VarChar(255)
+  date        String?   @db.VarChar(255)
+
+  @@map("tickets")
+}
+
+model TicketDescription {
+  id          Int       @id @default(autoincrement()) @db.UnsignedInt
+  ticketId    Int?      @map("ticket_id")
+  userType    String?   @map("user_type") @db.VarChar(255)
+  message     String?   @db.LongText
+  attachments String?   @db.LongText
+  date        String?   @db.VarChar(255)
+
+  @@map("ticket_description")
+}
